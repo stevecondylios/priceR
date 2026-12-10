@@ -382,3 +382,28 @@ context("Outputs (or errors/warnings) are generated as expected")
 #
 # # devtools::test()
 #
+
+test_that("url_all_results requests JSON regardless of existing query parameters", {
+  url <- "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL"
+  observed_request <- NULL
+  url_builder <- url_all_results
+  environment(url_builder) <- list2env(list(fromJSON = function(request) {
+    observed_request <<- request
+    list(list(total = 304L))
+  }), parent = environment(url_builder))
+
+  expect_identical(url_builder(url), paste0(url, "?format=json&per_page=304"))
+  expect_identical(
+    url_builder(paste0(url, "?source=2")),
+    paste0(url, "?source=2&format=json&per_page=304")
+  )
+  expect_identical(observed_request, paste0(url, "?source=2&format=json"))
+  expect_identical(
+    url_builder(paste0(url, "?format=xml&source=2")),
+    paste0(url, "?format=json&source=2&per_page=304")
+  )
+  expect_identical(
+    url_builder(paste0(url, "?format=json&source=2")),
+    paste0(url, "?format=json&source=2&per_page=304")
+  )
+})

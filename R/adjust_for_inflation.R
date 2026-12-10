@@ -32,11 +32,12 @@
 
 url_all_results <- function(original_url) {
 
-# Append "?format=json" if url doesn't already have it
-  if(!grepl("\\?", original_url)) {
-
-    original_url <- paste0(original_url, "?format=json")
-
+  format_parameter <- "([?&])format=[^&]*"
+  if (grepl(format_parameter, original_url)) {
+    original_url <- sub(format_parameter, "\\1format=json", original_url)
+  } else {
+    separator <- if (grepl("?", original_url, fixed = TRUE)) "&" else "?"
+    original_url <- paste0(original_url, separator, "format=json")
   }
 
   total_results <- original_url %>% fromJSON %>% .[[1]] %>% .$total
